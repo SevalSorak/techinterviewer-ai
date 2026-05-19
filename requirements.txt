@@ -1,10 +1,30 @@
+# Web Framework & Sunucu
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
+
+# Ortam Değişkenleri
 python-dotenv==1.0.1
+
+# Veri İşleme
 pandas==2.2.2
+
+# LLM (Groq — LLaMA 3.3 70B)
 groq==0.11.0
-TTS==0.22.0
-torch
+
+# Metin-Ses (TTS) — Microsoft Edge Neural TTS
+edge-tts>=6.1.9
+
+# Konuşma Tanıma (STT) — OpenAI Whisper
 openai-whisper
+
+# PyTorch (Whisper arka ucu — GPU veya CPU)
+torch
+
+# Ses Dosyası İşleme
 soundfile
+
+# PDF Rapor Oluşturma
+reportlab>=4.0.0
+
+# HTTP İstemcisi
 httpx

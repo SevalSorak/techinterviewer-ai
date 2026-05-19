@@ -4,1084 +4,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Teknik Mülakat — Aylin</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f1117;
-      color: #e8eaf0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 600;
-      color: #a78bfa;
-      margin-bottom: 24px;
-      letter-spacing: 0.5px;
-    }
-
-    /* ── Setup Ekranı ── */
-    #setup-screen {
-      background: #1a1d27;
-      border-radius: 20px;
-      padding: 36px;
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    #setup-screen select,
-    #setup-screen input {
-      background: #252836;
-      border: 1px solid #3a3d52;
-      border-radius: 10px;
-      color: #e8eaf0;
-      padding: 12px 16px;
-      font-size: 15px;
-      width: 100%;
-    }
-
-    #setup-screen label {
-      font-size: 13px;
-      color: #9ca3af;
-      margin-bottom: 4px;
-      display: block;
-    }
-
-    #start-btn {
-      background: linear-gradient(135deg, #7c3aed, #a78bfa);
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: opacity 0.2s;
-    }
-
-    #start-btn:hover {
-      opacity: 0.88;
-    }
-
-    /* ── Mülakat Ekranı ── */
-    #interview-screen {
-      display: none;
-      width: 100%;
-      max-width: 900px;
-      gap: 24px;
-      flex-direction: row;
-      align-items: flex-start;
-    }
-
-    /* Sol: Aylin */
-    .aylin-panel {
-      background: #1a1d27;
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      min-width: 260px;
-    }
-
-    /* Fotoğraf + canvas animasyon üst üste */
-    #aylin-wrap {
-      position: relative;
-      width: 220px;
-      height: 260px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #111;
-    }
-
-    #aylin-photo {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 16px;
-    }
-
-    /* Konuşurken: parlayan mor çerçeve + hafif ölçek */
-    #aylin-wrap.speaking {
-      box-shadow: 0 0 0 3px #7c3aed, 0 0 28px rgba(124, 58, 237, 0.55);
-      transform: scale(1.015);
-      transition: box-shadow 0.35s ease, transform 0.35s ease;
-    }
-
-    #aylin-wrap:not(.speaking) {
-      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15);
-      transform: scale(1);
-      transition: box-shadow 0.5s ease, transform 0.5s ease;
-    }
-
-    .aylin-name {
-      font-size: 18px;
-      font-weight: 700;
-      color: #a78bfa;
-    }
-
-    .aylin-title {
-      font-size: 13px;
-      color: #9ca3af;
-      text-align: center;
-    }
-
-    /* Ses dalgası */
-    .wave-container {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      height: 36px;
-    }
-
-    .wave-bar {
-      width: 5px;
-      border-radius: 4px;
-      background: #7c3aed;
-    }
-
-    .wave-bar:nth-child(1) {
-      height: 10px;
-    }
-
-    .wave-bar:nth-child(2) {
-      height: 20px;
-    }
-
-    .wave-bar:nth-child(3) {
-      height: 35px;
-    }
-
-    .wave-bar:nth-child(4) {
-      height: 28px;
-    }
-
-    .wave-bar:nth-child(5) {
-      height: 16px;
-    }
-
-    .wave-bar:nth-child(6) {
-      height: 38px;
-    }
-
-    .wave-bar:nth-child(7) {
-      height: 22px;
-    }
-
-    .wave-bar.speaking {
-      animation: wave 0.55s ease-in-out infinite alternate;
-      background: linear-gradient(180deg, #a78bfa, #7c3aed);
-    }
-
-    .wave-bar:nth-child(1).speaking {
-      animation-delay: 0s;
-    }
-
-    .wave-bar:nth-child(2).speaking {
-      animation-delay: 0.07s;
-    }
-
-    .wave-bar:nth-child(3).speaking {
-      animation-delay: 0.14s;
-    }
-
-    .wave-bar:nth-child(4).speaking {
-      animation-delay: 0.11s;
-    }
-
-    .wave-bar:nth-child(5).speaking {
-      animation-delay: 0.04s;
-    }
-
-    .wave-bar:nth-child(6).speaking {
-      animation-delay: 0.18s;
-    }
-
-    .wave-bar:nth-child(7).speaking {
-      animation-delay: 0.09s;
-    }
-
-    @keyframes wave {
-      from {
-        transform: scaleY(0.25);
-        opacity: 0.4;
-      }
-
-      to {
-        transform: scaleY(1.0);
-        opacity: 1.0;
-      }
-    }
-
-    #status-text {
-      font-size: 13px;
-      color: #6b7280;
-      min-height: 18px;
-      text-align: center;
-    }
-
-    /* Sağ: Chat */
-    .chat-panel {
-      background: #1a1d27;
-      border-radius: 20px;
-      padding: 24px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-height: 520px;
-    }
-
-    #chat-box {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 340px;
-      max-height: 340px;
-      padding-right: 4px;
-    }
-
-    .msg {
-      max-width: 85%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-
-    .msg.aylin {
-      background: #252836;
-      border-left: 3px solid #7c3aed;
-      align-self: flex-start;
-    }
-
-    .msg.user {
-      background: #1e3a5f;
-      border-right: 3px solid #3b82f6;
-      align-self: flex-end;
-      text-align: right;
-    }
-
-    .msg .sender {
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      opacity: 0.7;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .input-area {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    #text-input {
-      flex: 1;
-      background: #252836;
-      border: 1px solid #3a3d52;
-      border-radius: 50px;
-      color: #e8eaf0;
-      padding: 12px 20px;
-      font-size: 14px;
-    }
-
-    #text-input:focus {
-      outline: none;
-      border-color: #7c3aed;
-    }
-
-    #send-btn {
-      background: #1e3a5f;
-      color: #60a5fa;
-      border: none;
-      border-radius: 50px;
-      padding: 12px 20px;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    #send-btn:hover {
-      background: #1d4ed8;
-      color: white;
-    }
-
-    #mic-btn {
-      background: #3b1f6e;
-      color: #a78bfa;
-      border: none;
-      border-radius: 50%;
-      width: 46px;
-      height: 46px;
-      font-size: 20px;
-      cursor: pointer;
-      transition: background 0.2s;
-      flex-shrink: 0;
-    }
-
-    #mic-btn.recording {
-      background: #7f1d1d;
-      color: #fca5a5;
-    }
-
-    #progress-bar-wrap {
-      background: #252836;
-      border-radius: 10px;
-      height: 6px;
-      overflow: hidden;
-    }
-
-    #progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, #7c3aed, #a78bfa);
-      width: 0%;
-      transition: width 0.5s ease;
-    }
-
-    #progress-label {
-      font-size: 12px;
-      color: #6b7280;
-      text-align: right;
-    }
-
-    /* Rapor */
-    #report-section {
-      display: none;
-      background: #1a1d27;
-      border-radius: 20px;
-      padding: 32px;
-      width: 100%;
-      max-width: 680px;
-    }
-
-    .report-header {
-      font-size: 20px;
-      font-weight: 700;
-      color: #a78bfa;
-      margin-bottom: 20px;
-    }
-
-    .grade-badge {
-      display: inline-block;
-      font-size: 48px;
-      font-weight: 900;
-      padding: 12px 28px;
-      border-radius: 16px;
-      background: #252836;
-      color: #a78bfa;
-      margin-bottom: 8px;
-    }
-
-    .score-text {
-      font-size: 16px;
-      color: #9ca3af;
-      margin-bottom: 24px;
-    }
-
-    .eval-card {
-      background: #252836;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .eval-card .q-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: #c4b5fd;
-      margin-bottom: 8px;
-    }
-
-    .eval-card .score-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .score-pill {
-      background: #7c3aed;
-      color: white;
-      border-radius: 20px;
-      padding: 2px 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .eval-card .feedback {
-      font-size: 13px;
-      color: #9ca3af;
-      line-height: 1.5;
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .tag {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 20px;
-    }
-
-    .tag.strong {
-      background: #14532d;
-      color: #86efac;
-    }
-
-    .tag.missed {
-      background: #7f1d1d;
-      color: #fca5a5;
-    }
-  </style>
+  <title>TechInterview AI — Aylin</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/styles.css?v=3">
 </head>
 
 <body>
 
-  <h1>🎙️ AI Teknik Mülakat Sistemi</h1>
-
-  <!-- SETUP -->
-  <div id="setup-screen">
-    <div>
-      <label>Pozisyon</label>
-      <select id="role-select">
-        <option>Yükleniyor...</option>
-      </select>
-    </div>
-    <div>
-      <label>Zorluk</label>
-      <select id="diff-select">
-        <option>Yükleniyor...</option>
-      </select>
-    </div>
-    <div>
-      <label>Soru Sayısı</label>
-      <input type="number" id="q-count" value="5" min="1" max="20" />
-    </div>
-    <button id="start-btn" onclick="startInterview()">Mülakatı Başlat →</button>
-  </div>
-
-  <!-- MÜLAKAT -->
-  <div id="interview-screen">
-
-    <!-- Sol: Aylin -->
-    <div class="aylin-panel">
-
-      <!-- Avatar fotoğrafı -->
-      <div id="aylin-wrap">
-        <img id="aylin-photo" src="/assets/avatar_mouth_0.png" alt="Aylin" crossorigin="anonymous" />
+  <div class="page-header">
+    <div class="logo-group">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
       </div>
-
-      <div class="aylin-name">Aylin</div>
-      <div class="aylin-title">Senior Teknik<br>Mülakat Uzmanı</div>
-
-      <div class="wave-container" id="wave">
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
-        <div class="wave-bar"></div>
+      <div class="logo-text">
+        <span>TechInterview</span>
+        <span>AI</span>
       </div>
-
-      <div id="status-text">Bekliyor...</div>
     </div>
-
-    <!-- Sağ: Chat -->
-    <div class="chat-panel">
-      <div id="progress-bar-wrap">
-        <div id="progress-bar"></div>
-      </div>
-      <div id="progress-label">0 / 0 soru</div>
-
-      <div id="chat-box"></div>
-
-      <div class="input-area">
-        <button id="mic-btn" onclick="toggleRecording()" title="Sesli yanıtla">🎤</button>
-        <input id="text-input" type="text" placeholder="Cevabınızı yazın..."
-          onkeydown="if(event.key==='Enter') sendText()" />
-        <button id="send-btn" onclick="sendText()">Gönder</button>
-      </div>
+    <div class="header-badges">
+      <div class="header-badge live" id="live-badge" style="display: none;">LIVE</div>
     </div>
   </div>
 
-  <!-- RAPOR -->
-  <div id="report-section"></div>
-
-  <!-- Gizli ses oynatıcı -->
-  <audio id="aylin-audio" style="display:none"></audio>
-
-  <script>
-    // ────────────────────────────────────────────────────
-    //  STATE
-    // ────────────────────────────────────────────────────
-    let sessionId = null;
-    let totalQuestions = 0;
-    let answeredCount = 0;
-    let isBusy = false;
-    let recorder = null;
-    let recording = false;
-    let chunks = [];
-    let mouthAudioCtx = null;
-    let mouthAnimFrame = null;
-    let currentSpriteIndex = 0;
-
-    // Sprite görselleri — ön yükleme
-    const MOUTH_SPRITES = [
-      '/assets/avatar_mouth_0.png',
-      '/assets/avatar_mouth_1.png',
-      '/assets/avatar_mouth_4.png',
-      '/assets/avatar_mouth_2.png',
-      '/assets/avatar_mouth_5.png',
-      '/assets/avatar_mouth_3.png',
-    ];
-
-    // Tüm görselleri önceden yükle ve cache'le
-    const spriteImgs = MOUTH_SPRITES.map(src => {
-      const img = new Image();
-      img.src = src;
-      return img;
-    });
-
-    let bufferA = null, bufferB = null, activeBuffer = 'A';
-
-    function initDoubleBuffer() {
-      const wrap = document.getElementById('aylin-wrap');
-      bufferA = document.getElementById('aylin-photo');
-      bufferA.style.transition = 'opacity 80ms ease';
-      bufferA.style.position = 'absolute';
-
-      bufferB = new Image();
-      bufferB.src = MOUTH_SPRITES[0];
-      bufferB.style.cssText = `
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        object-fit: cover;
-        border-radius: 16px;
-        opacity: 0;
-        transition: opacity 80ms ease;
-      `;
-      wrap.appendChild(bufferB);
-    }
-
-    function setMouthSprite(index) {
-      if (index === currentSpriteIndex) return;
-      currentSpriteIndex = index;
-
-      // Preload edilmiş image'ı kullan — src ataması anında, yükleme yok
-      const newSrc = spriteImgs[index].src;
-
-      if (activeBuffer === 'A') {
-        bufferB.src = newSrc;
-        bufferB.style.opacity = '1';
-        bufferA.style.opacity = '0';
-        activeBuffer = 'B';
-      } else {
-        bufferA.src = newSrc;
-        bufferA.style.opacity = '1';
-        bufferB.style.opacity = '0';
-        activeBuffer = 'A';
-      }
-    }
-
-    function resetMouth() {
-      currentSpriteIndex = 0;
-      if (bufferA) { bufferA.src = MOUTH_SPRITES[0]; bufferA.style.opacity = '1'; }
-      if (bufferB) { bufferB.style.opacity = '0'; }
-      activeBuffer = 'A';
-    }
-
-    function startMouthAnimation(analyser) {
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-      // Smoothing için exponential moving average
-      let smoothedRms = 0;
-      const SMOOTH_FACTOR = 0.08;   // 0.15 → 0.08
-
-      // Debounce: yeni index en az MIN_HOLD_FRAMES frame tutulur
-      const MIN_HOLD_FRAMES = 9;    // 5 → 9
-      let holdCounter = 0;
-      let pendingIdx = 0;
-      let displayedIdx = 0;
-
-      // Dinamik kalibrasyon: sesin max değerini takip et
-      let peakRms = 40;             // başlangıç tahmini, ses geldikçe güncellenir
-
-      function tick() {
-        analyser.getByteFrequencyData(dataArray);
-
-        // Konuşma bandı: ~250-3500 Hz
-        // fftSize=2048, sr≈44100 → her bin ~21.5Hz
-        // bin 12-163 arası ≈ 258Hz - 3505Hz
-        const band = dataArray.slice(12, 163);
-        const rawRms = Math.sqrt(band.reduce((s, v) => s + v * v, 0) / band.length);
-
-        // Peak güncelle (yavaş düşüş — sesi normalize etmek için)
-        if (rawRms > peakRms) {
-          peakRms = rawRms;
-        } else {
-          peakRms = peakRms * 0.999; // çok yavaş azalt
-        }
-        peakRms = Math.max(peakRms, 20); // minimum peak
-
-        // Normalize: 0-1 arasına getir, sonra 0-100'e ölçekle
-        const normalizedRms = Math.min((rawRms / peakRms) * 100, 100);
-
-        // Exponential moving average (smooth)
-        smoothedRms = smoothedRms + SMOOTH_FACTOR * (normalizedRms - smoothedRms);
-
-        // Eşikler: normalize değere göre (her zaman dengeli dağılım)
-        // Sessizlik → 0, hafif → 1, normal konuşma → 2, vurgulu → 3
-        let targetIdx;
-        if (smoothedRms < 8) targetIdx = 0;  // sessiz / nefes arası
-        else if (smoothedRms < 35) targetIdx = 1;  // hafif aralık
-        else if (smoothedRms < 70) targetIdx = 2;  // orta açık
-        else targetIdx = 3;  // tam açık (sadece vurgulu anlarda)
-
-        // Debounce: pending ile display karşılaştır
-        if (targetIdx !== pendingIdx) {
-          pendingIdx = targetIdx;
-          holdCounter = 0;
-        } else {
-          holdCounter++;
-        }
-
-        // Yeterince uzun süre aynı index → uygula
-        if (holdCounter >= MIN_HOLD_FRAMES && pendingIdx !== displayedIdx) {
-          displayedIdx = pendingIdx;
-          setMouthSprite(displayedIdx);
-        }
-
-        mouthAnimFrame = requestAnimationFrame(tick);
-      }
-      tick();
-    }
-
-    function stopMouthAnimation() {
-      if (mouthAnimFrame) {
-        cancelAnimationFrame(mouthAnimFrame);
-        mouthAnimFrame = null;
-      }
-      resetMouth();
-    }
-
-    // ────────────────────────────────────────────────────
-    //  ROLLER YÜKLe
-    // ────────────────────────────────────────────────────
-    async function loadRoles() {
-      try {
-        const res = await fetch('/api/roles');
-        const data = await res.json();
-        document.getElementById('role-select').innerHTML =
-          data.roles.map(r => `<option>${r}</option>`).join('');
-        document.getElementById('diff-select').innerHTML =
-          data.difficulties.map(d => `<option>${d}</option>`).join('');
-      } catch (e) {
-        console.error('Roller yüklenemedi:', e);
-      }
-    }
-
-    // ────────────────────────────────────────────────────
-    //  POLLING YARDIMCISI
-    //  job hazır olana kadar her 2 saniyede bir kontrol eder
-    // ────────────────────────────────────────────────────
-    async function pollUntilDone(url, intervalMs = 2000, timeoutMs = 180000) {
-      const start = Date.now();
-      while (Date.now() - start < timeoutMs) {
-        await new Promise(r => setTimeout(r, intervalMs));
-        try {
-          const res = await fetch(url);
-          const job = await res.json();
-          if (job.status === 'done') return job.data;
-          if (job.status === 'error') throw new Error(job.error || 'Backend hatası');
-          // status === 'pending' → devam et
-        } catch (e) {
-          throw e;
-        }
-      }
-      throw new Error('Zaman aşımı (3 dakika)');
-    }
-
-    // ────────────────────────────────────────────────────
-    //  MÜLAKATı BAŞLAT
-    // ────────────────────────────────────────────────────
-    async function startInterview() {
-      event.preventDefault();
-      const role = document.getElementById('role-select').value;
-      const difficulty = document.getElementById('diff-select').value;
-      const count = parseInt(document.getElementById('q-count').value) || 5;
-
-      setStatus('Başlatılıyor...');
-      document.getElementById('start-btn').disabled = true;
-
-      try {
-        const res = await fetch('/api/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ role, difficulty, question_count: count })
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.detail || 'Başlatma hatası');
-        }
-        const init = await res.json();
-
-        sessionId = init.session_id;
-        totalQuestions = init.total_questions;
-        answeredCount = 0;
-
-        document.getElementById('setup-screen').style.display = 'none';
-        document.getElementById('interview-screen').style.display = 'flex';
-        updateProgress();
-
-        // Video hazır olana kadar bekle
-        setStatus('Aylin hazırlanıyor... 🎬');
-        const data = await pollUntilDone(`/api/status/${sessionId}`);
-
-        addMessage('aylin', data.text);
-        await playAudio(data.video_url);
-
-      } catch (e) {
-        console.error('startInterview HATA:', e);
-        setStatus('Hata: ' + e.message);
-        document.getElementById('start-btn').disabled = false;
-      }
-    }
-
-    // ────────────────────────────────────────────────────
-    //  CEVAP GÖNDER
-    // ────────────────────────────────────────────────────
-    async function sendText() {
-      if (isBusy) return;
-      const inp = document.getElementById('text-input');
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = '';
-
-      addMessage('user', text);
-      isBusy = true;
-      setStatus('Aylin düşünüyor... 🤔');
-
-      try {
-        const res = await fetch('/api/message', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_id: sessionId, message: text, use_avatar: true })
-        });
-        if (!res.ok) throw new Error('Mesaj gönderilemedi');
-        const { job_key } = await res.json();
-
-        setStatus('Aylin hazırlanıyor... 🎬');
-        const data = await pollUntilDone(`/api/job/${job_key}`);
-
-        if (data.type === 'report') {
-          showReport(data.report);
-        } else {
-          answeredCount++;
-          updateProgress();
-          addMessage('aylin', data.text);
-          await playAudio(data.video_url);
-        }
-      } catch (e) {
-        console.error('sendText HATA:', e);
-        setStatus('Hata: ' + e.message);
-      } finally {
-        isBusy = false;
-        if (document.getElementById('interview-screen').style.display !== 'none') {
-          setStatus('Sizin sıranız...');
-        }
-      }
-    }
-
-    // ────────────────────────────────────────────────────
-    //  SESİ OYNAT + SPRITE AĞIZ ANİMASYONU
-    // ────────────────────────────────────────────────────
-    function playAudio(url) {
-      return new Promise(async resolve => {
-        if (!url) { resolve(); return; }
-
-        setSpeaking(true);
-        setStatus('Aylin konuşuyor...');
-
-        const isVideo = url.endsWith('.mp4');
-
-        if (isVideo) {
-          // ── MP4: video elementi ile oynat (LivePortrait aktifken) ──
-          let videoEl = document.getElementById('aylin-video');
-          if (!videoEl) {
-            videoEl = document.createElement('video');
-            videoEl.id = 'aylin-video';
-            videoEl.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:16px;z-index:2;';
-            document.getElementById('aylin-wrap').appendChild(videoEl);
-          }
-          videoEl.src = url;
-          videoEl.style.display = 'block';
-
-          videoEl.onended = () => {
-            videoEl.style.display = 'none';
-            setSpeaking(false);
-            stopMouthAnimation();
-            setStatus('Sizin sıranız...');
-            resolve();
-          };
-          videoEl.onerror = () => {
-            setSpeaking(false);
-            stopMouthAnimation();
-            setStatus('Video oynatılamadı.');
-            resolve();
-          };
-
-          try {
-            await videoEl.play();
-          } catch (e) {
-            console.warn('Video oynatma hatası:', e);
-            setSpeaking(false);
-            stopMouthAnimation();
-            resolve();
-          }
-
-        } else {
-          // ── MP3/WAV: Web Audio API + Sprite ağız animasyonu ──
-          try {
-            // Önceki context varsa kapat
-            if (mouthAudioCtx) {
-              try { mouthAudioCtx.close(); } catch (_) { }
-            }
-            stopMouthAnimation();
-
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            mouthAudioCtx = ctx;
-
-            const resp = await fetch(url);
-            const buffer = await resp.arrayBuffer();
-            const decoded = await ctx.decodeAudioData(buffer);
-
-            const source = ctx.createBufferSource();
-            const analyser = ctx.createAnalyser();
-            analyser.fftSize = 2048;             // daha hassas frekans ayrımı
-            analyser.smoothingTimeConstant = 0.0; // manuel smoothing yapıyoruz, built-in kapalı
-
-            source.buffer = decoded;
-            source.connect(analyser);
-            analyser.connect(ctx.destination);
-
-            // Sprite animasyonunu başlat
-            startMouthAnimation(analyser);
-
-            source.onended = () => {
-              stopMouthAnimation();
-              setSpeaking(false);
-              setStatus('Sizin sıranız...');
-              ctx.close();
-              resolve();
-            };
-
-            source.start(0);
-
-          } catch (e) {
-            console.warn('Web Audio hata, fallback (ses animasyonsuz):', e);
-            stopMouthAnimation();
-
-            const audio = document.getElementById('aylin-audio');
-            audio.src = url;
-
-            // Fallback: zamanlayıcı tabanlı sahte animasyon
-            let fakeFrame = 0;
-            const fakeMouthTimer = setInterval(() => {
-              fakeFrame = (fakeFrame + 1) % 8;
-              // 0-1-2-3-2-1-0 döngüsü
-              const pattern = [0, 1, 2, 3, 3, 2, 1, 0];
-              setMouthSprite(pattern[fakeFrame]);
-            }, 120);
-
-            audio.onended = () => {
-              clearInterval(fakeMouthTimer);
-              stopMouthAnimation();
-              setSpeaking(false);
-              setStatus('Sizin sıranız...');
-              resolve();
-            };
-            audio.onerror = () => {
-              clearInterval(fakeMouthTimer);
-              stopMouthAnimation();
-              setSpeaking(false);
-              resolve();
-            };
-            audio.play().catch(() => {
-              clearInterval(fakeMouthTimer);
-              stopMouthAnimation();
-              setSpeaking(false);
-              resolve();
-            });
-          }
-        }
-      });
-    }
-
-    // ────────────────────────────────────────────────────
-    //  MİKROFON
-    // ────────────────────────────────────────────────────
-    async function toggleRecording() {
-      if (isBusy) return;
-      const btn = document.getElementById('mic-btn');
-
-      if (!recording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          chunks = [];
-          recorder = new MediaRecorder(stream);
-
-          recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-          recorder.onstop = async () => {
-            recording = false;
-            btn.textContent = '🎤';
-            btn.classList.remove('recording');
-            stream.getTracks().forEach(t => t.stop());
-            setStatus('Ses tanınıyor...');
-
-            const blob = new Blob(chunks, { type: 'audio/webm' });
-            const formData = new FormData();
-            formData.append('file', blob, 'speech.webm');
-
-            try {
-              const res = await fetch('/api/transcribe', { method: 'POST', body: formData });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.detail || 'Transcribe başarısız');
-              const inp = document.getElementById('text-input');
-              inp.value = (inp.value + ' ' + (data.text || '')).trim();
-              setStatus('Ses tanındı. Gönder butonuna basın.');
-            } catch (err) {
-              setStatus('Ses çözümlenemedi: ' + err.message);
-            }
-          };
-
-          recorder.start();
-          recording = true;
-          btn.textContent = '⏹';
-          btn.classList.add('recording');
-          setStatus('🔴 Dinleniyor... (durdurmak için tekrar bas)');
-
-        } catch {
-          setStatus('Mikrofon erişimi reddedildi.');
-        }
-      } else {
-        recorder.stop();
-      }
-    }
-
-    // ────────────────────────────────────────────────────
-    //  YARDIMCI FONKSİYONLAR
-    // ────────────────────────────────────────────────────
-    function setSpeaking(active) {
-      document.getElementById('aylin-wrap').classList.toggle('speaking', active);
-      document.querySelectorAll('.wave-bar').forEach(b =>
-        b.classList.toggle('speaking', active)
-      );
-    }
-
-    function setStatus(msg) {
-      document.getElementById('status-text').textContent = msg;
-    }
-
-    function updateProgress() {
-      const pct = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
-      document.getElementById('progress-bar').style.width = pct + '%';
-      document.getElementById('progress-label').textContent =
-        `${answeredCount} / ${totalQuestions} soru`;
-    }
-
-    function addMessage(sender, text) {
-      const box = document.getElementById('chat-box');
-      const div = document.createElement('div');
-      div.className = `msg ${sender}`;
-      div.innerHTML = `<div class="sender">${sender === 'aylin' ? 'Aylin' : 'Sen'}</div>${escHtml(text)}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function escHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    // ────────────────────────────────────────────────────
-    //  RAPOR
-    // ────────────────────────────────────────────────────
-    function showReport(report) {
-      document.getElementById('interview-screen').style.display = 'none';
-      const sec = document.getElementById('report-section');
-      sec.style.display = 'block';
-
-      const gradeColor = { A: '#86efac', B: '#93c5fd', C: '#fde68a', D: '#fdba74', F: '#fca5a5' };
-      const color = gradeColor[report.grade] || '#a78bfa';
-
-      const evHtml = (report.evaluations || []).map(e => `
-    <div class="eval-card">
-      <div class="q-text">❓ ${escHtml(e.question)}</div>
-      <div class="score-row">
-        <span class="score-pill">${e.score}/10</span>
-        <span style="font-size:13px;color:#9ca3af">${escHtml(e.feedback)}</span>
+  <!-- COUNTDOWN OVERLAY -->
+  <div id="countdown-overlay">
+    <div id="countdown-number">3</div>
+    <div id="countdown-tip">
+      💡 <strong>İpucu:</strong> Cevaplarında somut örnekler ver.<br>
+      Teknik kavramları kendi sözlerinle açıkla.
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <div id="main-content">
+
+    <!-- SETUP -->
+    <div class="setup-scroll-wrap">
+      <div class="setup-layout">
+        <div id="setup-screen">
+          <div>
+            <div class="setup-title">Mülakatı Başlat</div>
+            <div class="setup-subtitle">Pozisyon ve zorluk seviyesi seç</div>
+          </div>
+          <div class="field-group">
+            <label>Pozisyon</label>
+            <select id="role-select">
+              <option>Yükleniyor...</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Zorluk</label>
+            <select id="diff-select">
+              <option>Yükleniyor...</option>
+            </select>
+            <div id="diff-badge-wrap" style="margin-top:6px;"></div>
+          </div>
+          <div class="field-group">
+            <label>Soru Sayısı</label>
+            <div class="q-count-row">
+              <input type="number" id="q-count" value="5" min="1" max="20" />
+              <div class="q-count-presets">
+                <div class="q-preset active" onclick="setQCount(5, this)">5</div>
+                <div class="q-preset" onclick="setQCount(10, this)">10</div>
+                <div class="q-preset" onclick="setQCount(15, this)">15</div>
+              </div>
+            </div>
+          </div>
+          <button id="start-btn" onclick="startInterview()">
+            <div style="position:relative; z-index:10; display:flex; align-items:center; justify-content:center; gap:8px;">
+              Mülakatı Başlat 
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          </button>
+
+          <div id="history-section" style="display:none;">
+            <div class="history-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Geçmiş Mülakatlar
+            </div>
+            <div id="history-list"></div>
+          </div>
+        </div>
+        
+        <!-- Side Tips Card -->
+        <div class="setup-side">
+          <div class="info-card">
+            <h3 class="info-card-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6m-3-13v4m-5.657-1.343l2.829 2.829m5.656 0l2.829-2.829M4.929 14.071l2.829-2.829m5.656 0l2.829 2.829M12 21a9 9 0 100-18 9 9 0 000 18z"/></svg>
+              Başarı İpuçları
+            </h3>
+            <div class="tip-list">
+              <div class="tip-item"><div class="tip-icon">🎯</div><div>Somut örnekler ve projelerden bahset</div></div>
+              <div class="tip-item"><div class="tip-icon">💡</div><div>Teknik kavramları kendi sözlerinle açıkla</div></div>
+              <div class="tip-item"><div class="tip-icon">⏱️</div><div>Cevaplarını özlü ve net tut</div></div>
+              <div class="tip-item"><div class="tip-icon">🔄</div><div>Bilmediğin konularda dürüst ol</div></div>
+            </div>
+          </div>
+          <div class="info-card" id="stats-card" style="display:none;">
+            <h3 class="info-card-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              İstatistikler
+            </h3>
+            <div class="tip-list">
+              <div class="stat-row"><span class="label">Toplam Mülakat</span><span class="value" id="stat-total">-</span></div>
+              <div class="stat-row"><span class="label">Ortalama Puan</span><span class="value accent" id="stat-avg">-</span></div>
+              <div class="stat-row"><span class="label">En Yüksek</span><span class="value" id="stat-high">-</span></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="tag-list">
-        ${(e.strong_points || []).map(p => `<span class="tag strong">✓ ${escHtml(p)}</span>`).join('')}
-        ${(e.missed_points || []).map(p => `<span class="tag missed">✗ ${escHtml(p)}</span>`).join('')}
+    </div><!-- /setup-scroll-wrap -->
+
+    <!-- MÜLAKAT -->
+    <div id="interview-screen">
+
+      <!-- Sol: Aylin -->
+      <div class="aylin-panel">
+        <div id="aylin-wrap">
+          <img id="aylin-photo" src="/assets/avatar_mouth_0.png" alt="Aylin" crossorigin="anonymous" />
+        </div>
+
+        <div class="aylin-name">Aylin</div>
+        <div class="aylin-title">Senior Teknik<br>Mülakat Uzmanı</div>
+
+        <div id="timer-display">00:00</div>
+
+        <div class="wave-container">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+
+        <div id="mic-wave">
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+          <div class="mic-bar"></div>
+        </div>
+
+        <div id="status-text">Bekliyor...</div>
+      </div>
+
+      <!-- Sağ: Chat -->
+      <div class="chat-panel">
+        <div class="chat-inner">
+          <!-- Step indicator -->
+          <div id="step-indicator">
+            <span id="step-label">0 / 0</span>
+          </div>
+          <div id="progress-bar-wrap">
+            <div id="progress-bar"></div>
+          </div>
+
+          <div id="chat-box"></div>
+
+          <div class="input-area">
+            <button id="mic-btn" onclick="toggleRecording()" title="Sesli yanıtla">🎤</button>
+            <input id="text-input" type="text" placeholder="Cevabınızı yazın..."
+              onkeydown="if(event.key==='Enter') sendText()" />
+            <button id="send-btn" onclick="sendText()">Gönder</button>
+          </div>
+        </div>
       </div>
     </div>
-  `).join('');
 
-      sec.innerHTML = `
-    <div class="report-header">📊 Mülakat Raporu</div>
-    <div class="grade-badge" id="grade-badge-el">${report.grade}</div>
-    <div class="score-text">Ortalama Puan: <strong>${report.average_score}</strong> / 10</div>
-    ${evHtml}
-    <button onclick="location.reload()"
-      style="margin-top:24px;padding:12px 28px;background:#7c3aed;color:white;
-             border:none;border-radius:12px;font-size:15px;cursor:pointer;">
-      🔄 Yeni Mülakat
-    </button>
-  `;
-      // Rengi ayrı ayarla (linter uyarısını önlemek için)
-      document.getElementById('grade-badge-el').style.color = color;
-    }
+    <!-- RAPOR -->
+    <div id="report-section"></div>
 
-    // ────────────────────────────────────────────────────
-    //  BAŞLAT
-    // ────────────────────────────────────────────────────a
-    window.addEventListener('resize', () => { });
-    initDoubleBuffer();
-    loadRoles();
-  </script>
+  </div><!-- /main-content -->
+
+  <script src="/frontend/js/app.js?v=3"></script>
 </body>
 
 </html>

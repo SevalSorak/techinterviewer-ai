@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 
 from .evaluator import Evaluation
 from .question_loader import Question
+from .metrics_utils import timed
 
 
 @dataclass
@@ -23,6 +24,9 @@ class SessionState:
 class SessionManager:
     def __init__(self):
         self._sessions: dict[str, SessionState] = {}
+
+    def get_active_sessions_count(self) -> int:
+        return len(self._sessions)
 
     def create(self, *, role: str, difficulty: str, questions: list[Question]) -> SessionState:
         sid = uuid.uuid4().hex
@@ -70,6 +74,7 @@ class SessionManager:
             return True
         return s.current_index >= len(s.questions)
 
+    @timed
     def report(self, session_id: str) -> dict:
         s = self.get(session_id)
         if s is None:
@@ -89,8 +94,11 @@ class SessionManager:
         else:
             grade = "F"
 
+        duration_sec = time.time() - s.created_at
+
         return {
             "average_score": round(avg, 2),
             "grade": grade,
+            "duration_seconds": round(duration_sec, 2),
             "evaluations": s.evaluations,
         }

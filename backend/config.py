@@ -16,7 +16,6 @@ class Settings:
     groq_api_key: str | None
     llm_provider: str
     llm_model: str
-    avatar_engine: str
     elevenlabs_api_key: str | None
     elevenlabs_voice_id: str | None
     data_csv_path: Path
@@ -34,7 +33,6 @@ def get_settings() -> Settings:
         groq_api_key=os.getenv("GROQ_API_KEY") or None,
         llm_provider=os.getenv("LLM_PROVIDER", "groq"),
         llm_model=os.getenv("LLM_MODEL", "llama-3.3-70b-versatile"),
-        avatar_engine=os.getenv("AVATAR_ENGINE", "off"),
         elevenlabs_api_key=os.getenv("ELEVENLABS_API_KEY") or None,
         elevenlabs_voice_id=os.getenv("ELEVENLABS_VOICE_ID") or None,
         data_csv_path=BASE_DIR / "data" / "technical_questions.csv",

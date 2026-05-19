@@ -40,6 +40,11 @@ class QuestionLoader:
         diffs = sorted({str(x).strip() for x in df["difficulty"].dropna().tolist() if str(x).strip()})
         return diffs
 
+    def get_breakdown(self) -> list[dict]:
+        df = self._load()
+        breakdown = df.groupby(["role", "difficulty"]).size().to_dict()
+        return [{"role": str(k[0]), "difficulty": str(k[1]), "count": int(v)} for k, v in breakdown.items()]
+
     def sample_questions(self, role: str, difficulty: str, count: int, seed: int | None = None) -> list[Question]:
         df = self._load()
         f = df

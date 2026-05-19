@@ -11,6 +11,7 @@ class Evaluation:
     feedback: str
     missed_points: list[str]
     strong_points: list[str]
+    eval_ms: float = 0.0
 
 
 class Evaluator:
@@ -32,7 +33,10 @@ class Evaluator:
             f"Adayın Cevabı: {user_answer}\n"
         )
 
+        import time
+        t0 = time.perf_counter()
         data = self.llm.chat_json(prompt, temperature=0.2)
+        eval_ms = (time.perf_counter() - t0) * 1000
 
         score = data.get("score")
         try:
@@ -60,4 +64,5 @@ class Evaluator:
             feedback=feedback,
             missed_points=missed_points,
             strong_points=strong_points,
+            eval_ms=eval_ms,
         )
